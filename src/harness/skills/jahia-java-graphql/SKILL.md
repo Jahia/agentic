@@ -1,6 +1,6 @@
 ---
 name: jahia-java-graphql
-description: Extends the Jahia GraphQL schema from a Java module — a `DXGraphQLExtensionsProvider` that adds root queries, mutations and fields on `JCRNode`. Covers the POM, the annotations, returning a JCR node, the two gates every field passes (`@GraphQLRequiresPermission` and the API security filter scopes), how to test with curl, how a JavaScript module calls the field, and why a field does not appear. Use when a module must expose data or an operation over GraphQL, or when you review a GraphQL extension.
+description: Extends the Jahia GraphQL schema from a Java module — a `DXGraphQLExtensionsProvider` that adds root queries, mutations and fields on `JCRNode`. Covers the POM, the annotations, returning a JCR node, injecting an OSGi service with `@GraphQLOsgiService`, the two gates every field passes (`@GraphQLRequiresPermission` and the API security filter scopes), how to test with curl, how a JavaScript module calls the field, and why a field does not appear. Use when a module must expose data or an operation over GraphQL, or when you review a GraphQL extension.
 argument-hint: "[the query or mutation to add]"
 allowed-tools: Read
 ---
@@ -184,7 +184,89 @@ public class GqlGreeting {
 | Read with `getCurrentUserSession(workspace)`               | The caller then reads only what the caller may read. The default workspace of the `jcr` field is `EDIT`, where a guest reads nothing.                                            |
 | Return a node with `SpecializedTypesHandler.getNode(node)` | The client can then select every `JCRNode` field on it, and the node is checked for validity.                                                                                    |
 | Throw `DataFetchingException`                              | The client gets a GraphQL error with your message, and the other fields of the query still resolve.                                                                              |
-| `@Reference` does not work in these classes                | They are not OSGi components. Get a service with `BundleUtils.getOsgiService(MyService.class, null)` and check it for `null`.                                                    |
+| `@Reference` does not work in these classes                | They are not OSGi components. Inject the service into the object a field returns, or look it up in a static method (next section).                                               |
+
+### An OSGi service in a GraphQL class
+
+Jahia injects a service into the **object that a field returns**: after each field resolves, it
+fills every field and setter of the result that carries both `@Inject` and `@GraphQLOsgiService`. A
+root field is `static`, so it receives nothing. Make the root field return an object of your own,
+and let that object hold the services:
+
+```java
+package org.example.mymodule.graphql;
+
+import graphql.annotations.annotationTypes.GraphQLDescription;
+import graphql.annotations.annotationTypes.GraphQLField;
+import graphql.annotations.annotationTypes.GraphQLName;
+import graphql.annotations.annotationTypes.GraphQLTypeExtension;
+import org.jahia.modules.graphql.provider.dxm.DXGraphQLProvider;
+
+@GraphQLTypeExtension(DXGraphQLProvider.Query.class)
+public final class MyModuleApiQueryExtension {
+
+    private MyModuleApiQueryExtension() {
+    }
+
+    @GraphQLField
+    @GraphQLName("myModule")
+    @GraphQLDescription("Entry point of the MyModule API")
+    public static GqlMyModuleQuery myModule() {
+        return new GqlMyModuleQuery();               // Jahia injects its services once it is returned
+    }
+}
+```
+
+```java
+package org.example.mymodule.graphql;
+
+import graphql.annotations.annotationTypes.GraphQLDescription;
+import graphql.annotations.annotationTypes.GraphQLField;
+import graphql.annotations.annotationTypes.GraphQLName;
+import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
+import org.jahia.modules.graphql.provider.dxm.osgi.annotations.GraphQLOsgiService;
+
+import javax.inject.Inject;
+
+@GraphQLName("MyModuleQuery")
+@GraphQLDescription("Queries of MyModule")
+public class GqlMyModuleQuery {
+
+    @Inject
+    @GraphQLOsgiService
+    private MyCacheService cacheService;
+
+    @Inject
+    @GraphQLOsgiService(service = MyExporter.class, filter = "(format=csv)")
+    private MyExporter csvExporter;
+
+    @GraphQLField
+    @GraphQLDescription("Number of entries in the cache of the module")
+    public int getCacheSize() {                      // field "cacheSize"
+        if (cacheService == null) {
+            throw new DataFetchingException("The cache service is not available");
+        }
+        return cacheService.size();
+    }
+}
+```
+
+The client then queries `{ myModule { cacheSize } }`, and every field of the module sits under one
+prefixed root field. `Jahia/sitemap` (`sitemapApi`) and `Jahia/personal-api-tokens` follow this
+pattern.
+
+- **Both annotations, always.** Jahia looks for `@Inject` (`javax.inject`, which the parent
+  `jahia-modules` provides), then reads `@GraphQLOsgiService` on it. Either one alone leaves the
+  field `null`, with no error.
+- **The type of the field or the first parameter of the setter is the service**, unless `service`
+  names another one. `filter` takes an OSGi filter, such as `(format=csv)`, when several services
+  share the interface.
+- **Jahia looks the service up each time the object is returned**, so an absent service arrives as
+  `null`: check it before you use it.
+- **Only a returned object is injected.** An object you build inside a method, a node extension of
+  section 4, and the static methods of a `Query` or `Mutation` extension receive nothing. There, use
+  `BundleUtils.getOsgiService(MyService.class, null)` and check it for `null`, as section 5 shows.
+- A list, or a `CompletableFuture`, returned by a field is injected item by item.
 
 ## 4. A field on every JCR node
 
@@ -348,6 +430,7 @@ curl -s -u root:<password> -H 'Content-Type: application/json' -H 'Origin: http:
 | `Permission denied` for every field                                | No `Origin` header, or no scope for that caller.                                                                    |
 | `Permission denied` on a field selected on a node                  | The scope has no grant that matches the node (section 5).                                                           |
 | `Permission denied` for a site administrator                       | A site permission in `@GraphQLRequiresPermission`, which checks `/`. Check it in the code.                          |
+| A `@GraphQLOsgiService` field is `null`                            | `@Inject` is missing, the object was not returned by a field, or the service is not registered (section 3).         |
 
 List the fields the server has with `{ __type(name: "Query") { fields { name } } }`, as root.
 
