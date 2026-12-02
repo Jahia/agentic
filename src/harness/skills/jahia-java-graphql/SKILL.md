@@ -21,7 +21,7 @@ On top of the POM of `jahia-dev-java`:
 
 ```xml
 <properties>
-  <jahia-depends>default,graphql-dxm-provider</jahia-depends>
+  <jahia-depends>graphql-dxm-provider</jahia-depends>
 </properties>
 
 <dependencies>

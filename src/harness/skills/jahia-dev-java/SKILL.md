@@ -68,7 +68,6 @@ my-module/
   <name>My Module</name>
 
   <properties>
-    <jahia-depends>default</jahia-depends>
     <jahia-module-type>module</jahia-module-type>
     <maven.compiler.release>17</maven.compiler.release>
   </properties>
@@ -129,6 +128,9 @@ Rules that a build does not check:
 
 - **The parent brings the Jahia API.** `jahia-impl`, the servlet API, the OSGi annotations and
   SLF4J arrive `provided` from the parent. Do not declare them again.
+- **`<jahia-depends>` lists only the modules whose Java classes, tag libraries or CND types the
+  module uses.** Never add `default`: Jahia 8.1 and later no longer add it for you, the module
+  needs nothing from it, and each update of `default` restarts the module for nothing.
 - **`<_dsannotations>*</_dsannotations>` is required.** Without it the classes compile, but no
   `@Component` is registered, and every action answers 404.
 - **A dependency that Jahia already exports is `provided`.** A `compile` dependency is embedded in
