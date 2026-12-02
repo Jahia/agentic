@@ -365,9 +365,12 @@ server) has no other gate: give it a permission of the module, never none.
 
 **The API security filter checks each field as `graphql.<Type>.<field>`**, for example
 `graphql.Query.myModuleGreeting`. The default `graphql` scope applies only to a request whose
-`Origin` or `Referer` is the Jahia server itself, from a user who may read `/sites`. A `curl` call
-without an `Origin` header is refused, even as root. A guest gets no scope. A module that a guest or
-a page must call ships its own scope (`jahia-java-security`) in
+`Origin` or `Referer` is the Jahia server itself, from a privileged user (`privileged_user: true`):
+root, or a member of the `privileged` group, such as a member of `site-privileged` on a site. A role
+granted with `grantRoles` from code does not add the user to `site-privileged`: add the user to the
+group too, or that user is refused on every field, `jcr` included. A `curl` call without an `Origin`
+header is refused, even as root. A guest gets no scope. A module that a guest or a page must call
+ships its own scope (`jahia-java-security`) in
 `src/main/resources/META-INF/configurations/org.jahia.bundles.api.authorization-<artifactId>.yml`:
 
 ```yaml
@@ -428,6 +431,7 @@ curl -s -u root:<password> -H 'Content-Type: application/json' -H 'Origin: http:
 | One field answers `Internal Server Error(s) while executing query` | A node extension without the public `(GqlJcrNode)` constructor, or an exception in the method.                      |
 | Bundle `INSTALLED`, `Unresolved requirement … graphql.provider`    | Compiled against a newer provider than the server runs. Compile against the oldest one you support.                 |
 | `Permission denied` for every field                                | No `Origin` header, or no scope for that caller.                                                                    |
+| `Permission denied` on every field, even `jcr`, for a site user    | The user is not in `site-privileged`, so the default scope does not apply (section 5).                              |
 | `Permission denied` on a field selected on a node                  | The scope has no grant that matches the node (section 5).                                                           |
 | `Permission denied` for a site administrator                       | A site permission in `@GraphQLRequiresPermission`, which checks `/`. Check it in the code.                          |
 | A `@GraphQLOsgiService` field is `null`                            | `@Inject` is missing, the object was not returned by a field, or the service is not registered (section 3).         |

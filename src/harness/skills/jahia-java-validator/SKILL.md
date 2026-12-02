@@ -190,8 +190,9 @@ reads your message, and has no field to fix.
 - `{min}`, `{max}` or any attribute of the annotation is replaced. `{0}` is not.
 - A missing key shows `{my-module.validation.venue.notBlank}` to the editor.
 - **The language of the message is the preferred language of the user**, set in the user's profile.
-  It is neither the language of the content nor the `Accept-Language` header. Through the MCP
-  server, the message is in the default language of the server.
+  It is neither the language of the content nor the `Accept-Language` header. Jahia reads it only
+  when the request has an HTTP session, as Content Editor has. A request with basic authentication
+  and no session, such as `curl -u`, and the MCP server get the default language of the server.
 
 ## 5. Which saves run the validator
 
@@ -266,6 +267,8 @@ still holds the refused changes: call `session.refresh(false)` before it saves a
 3. Open the node in Content Editor, enter the invalid value and save. Expect the message under the
    field.
 4. Repeat step 3 as a user whose preferred language is another one. Expect the translated message.
+   With `curl`, log in through `/cms/login` and send its cookie: with `-u`, the message stays in the
+   default language.
 
 ## Review checklist
 
