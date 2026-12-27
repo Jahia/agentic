@@ -259,7 +259,5 @@ If yes, fix them — use the guidance from the relevant skill (`jahia-cnd-author
 ## References
 
 - Native Jahia mixins & node types: https://github.com/Jahia/jahia/tree/master/war/src/main/webapp/WEB-INF/etc/repository/nodetypes
-- Integration best practices: https://github.com/Jahia/gautier-braindump/blob/main/articles/integration-best-practices/README.md
-- Developer training: https://github.com/Jahia/developer-training/blob/main/js-training/slides.md
 
 > If a check result is uncertain (e.g. "does this mixin exist?"), fetch the nodetypes directory above before reporting.
