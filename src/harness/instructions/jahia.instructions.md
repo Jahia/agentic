@@ -48,8 +48,6 @@ Always fetch these when uncertain about version-sensitive topics:
 | GraphQL API                                             | https://academy.jahia.com/documentation/developer/jahia/8/api-documentation/graphql-api                                                     |
 | Native Jahia mixins & node types                        | https://github.com/Jahia/jahia/tree/master/war/src/main/webapp/WEB-INF/etc/repository/nodetypes                                             |
 | JavaScript modules monorepo                             | https://github.com/Jahia/javascript-modules                                                                                                 |
-| Developer training                                      | https://github.com/Jahia/developer-training/blob/main/js-training/slides.md                                                                 |
-| Integration best practices                              | https://github.com/Jahia/gautier-braindump/blob/main/articles/integration-best-practices/README.md                                          |
 
 ## Local Development URLs
 
