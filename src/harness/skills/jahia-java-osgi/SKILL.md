@@ -73,9 +73,9 @@ variable once, then use the local variable.
 
 `@Reference` is for services. A configuration value comes from the configuration, below.
 
-Common Jahia services: `JCRSessionFactory`, `JCRPublicationService`, `JahiaSitesService`,
-`JahiaUserManagerService`, `JahiaGroupManagerService`, `JahiaTemplateManagerService`,
-`RenderService`, `CacheService`.
+Common Jahia services: `JCRTemplate`, `JCRSessionFactory`, `JCRPublicationService`,
+`JahiaSitesService`, `JahiaUserManagerService`, `JahiaGroupManagerService`,
+`JahiaTemplateManagerService`, `RenderService`, `CacheService`.
 
 ## Configuration
 

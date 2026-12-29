@@ -294,9 +294,9 @@ salutation = Welcome
 - Values arrive as strings from a `.cfg` file. Parse them:
   `Long.parseLong(String.valueOf(config.getOrDefault("ttlSeconds", 600)))`.
 - To ship a default file with the module, put it in `src/main/resources/META-INF/configurations/`.
-  When an administrator edits this file, start it with the line `# default configuration`. Without
-  this line, Jahia replaces the edits at each deployment of the module and at each start. Leave the
-  line out of a file that the module owns, such as the CSRF whitelist of section 4.
+  Jahia copies it to `karaf/etc`. When an administrator edits the copy, start the shipped file with
+  the line `# default configuration` to keep the edits. `jahia-java-osgi` states when to leave this
+  line out.
 - Never put a secret in a file of the repository. Read it from the configuration.
 
 Typed configuration with `@ObjectClassDefinition`, and the pitfalls, are in `jahia-java-osgi`.

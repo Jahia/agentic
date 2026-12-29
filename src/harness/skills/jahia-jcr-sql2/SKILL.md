@@ -225,11 +225,11 @@ Query query = qm.createQuery(
 query.bindValue("template", session.getValueFactory().createValue(template));
 ```
 
-In a `LIKE`, `%` and `_` stay wildcards with both forms. `sqlEncode()` protects only a value in single quotes, so compare the name of a node type or of a property with a list of allowed names.
+In a `LIKE`, `%` and `_` stay wildcards with both forms.
 
-### Validate dynamic sort fields
+### Validate dynamic names
 
-If a user can choose the sort field, validate it against a whitelist before interpolating it into `ORDER BY`.
+`sqlEncode()` protects only a value in single quotes. If a user can choose a sort field, a property or a node type, validate the name against a whitelist before interpolating it into the statement.
 
 ---
 
