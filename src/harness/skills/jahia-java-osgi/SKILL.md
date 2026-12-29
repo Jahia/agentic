@@ -73,15 +73,24 @@ variable once, then use the local variable.
 
 `@Reference` is for services. A configuration value comes from the configuration, below.
 
-Common Jahia services: `JCRSessionFactory`, `JCRPublicationService`, `JahiaSitesService`,
-`JahiaUserManagerService`, `JahiaGroupManagerService`, `JahiaTemplateManagerService`,
-`RenderService`, `CacheService`.
+Common Jahia services: `JCRTemplate`, `JCRSessionFactory`, `JCRPublicationService`,
+`JahiaSitesService`, `JahiaUserManagerService`, `JahiaGroupManagerService`,
+`JahiaTemplateManagerService`, `RenderService`, `CacheProvider`.
 
 ## Configuration
 
 `configurationPid` connects the component to one configuration. Its file is
-`digital-factory-data/karaf/etc/<pid>.cfg`. Jahia also copies a default file from
-`src/main/resources/META-INF/configurations/<pid>.cfg` on deployment.
+`digital-factory-data/karaf/etc/<pid>.cfg`.
+
+A module can ship this file in `src/main/resources/META-INF/configurations/<pid>.cfg`. Jahia copies
+it to `karaf/etc` at each deployment of the module and at each start, and replaces the edits of an
+administrator. Choose who owns the values:
+
+- **An administrator edits the file:** start it with the line `# default configuration`. Jahia then
+  copies the file only when `karaf/etc` has no file of that name. A key that a later version adds
+  does not arrive in an existing file, so give each key a default in the code.
+- **The module owns the file**, such as a CSRF whitelist or the scopes of an API: leave this line
+  out.
 
 ### A `Map`
 

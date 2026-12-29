@@ -110,8 +110,9 @@ my-module/
         <configuration>
           <instructions>
             <_dsannotations>*</_dsannotations>
-            <!-- core exports an older org.json than the one we compile against -->
-            <Import-Package>org.json;version="[20180813,30000000)",*</Import-Package>
+            <!-- the property holds the imports of the JSP files and the optional imports of an embedded
+                 library; core exports an older org.json than the one we compile against -->
+            <Import-Package>${jahia.plugin.projectPackageImport},org.json;version="[20180813,30000000)",*</Import-Package>
           </instructions>
         </configuration>
       </plugin>
@@ -139,6 +140,9 @@ Rules that a build does not check:
   `org.json` 20231013 on the classpath, BND imports `org.json;version="[20231013,…)"`, and the
   bundle stays `INSTALLED` with `Unresolved requirement: Import-Package: org.json`. The
   `Import-Package` line above fixes it. Apply the same fix to any package listed in that error.
+- **Keep `${jahia.plugin.projectPackageImport}` in your `Import-Package`.** Your line replaces the
+  one of the parent. Without this property, the bundle is `ACTIVE`, and a JSP that uses a tag
+  library answers `500` with `Unable to load tag handler class`.
 - **Java 17 works on Jahia 8.2.** Records, `var`, switch expressions and `java.net.http.HttpClient`
   are available.
 
@@ -289,7 +293,9 @@ salutation = Welcome
 - Values arrive as strings from a `.cfg` file. Parse them:
   `Long.parseLong(String.valueOf(config.getOrDefault("ttlSeconds", 600)))`.
 - To ship a default file with the module, put it in `src/main/resources/META-INF/configurations/`.
-  Jahia copies it to `karaf/etc` on deployment.
+  Jahia copies it to `karaf/etc`. When an administrator edits the copy, start the shipped file with
+  the line `# default configuration` to keep the edits. `jahia-java-osgi` states when to leave this
+  line out.
 - Never put a secret in a file of the repository. Read it from the configuration.
 
 Typed configuration with `@ObjectClassDefinition`, and the pitfalls, are in `jahia-java-osgi`.

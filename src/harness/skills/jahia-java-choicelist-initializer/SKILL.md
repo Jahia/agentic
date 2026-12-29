@@ -205,8 +205,10 @@ property. When a value must belong to a list, add a CND constraint (`< 'a', 'b'`
   failure.
 - **Never throw.** An exception from an initializer stops the whole form, and the editor cannot open
   the content. Catch, log once, and return what you have.
-- Never build JCR-SQL2, a path or a script from `param` or from the context
-  (`jahia-dev-query-content`).
+- Outside a query, never build a path or a script from `param` or from the context. In a JCR-SQL2
+  query, never put a raw value of `param` or of the context: escape it as `jahia-java-jcr` states.
+  The escape does not protect the name of a node type or of a property, so compare such a name with
+  a list of allowed names.
 - Everything in a `ChoiceListValue` reaches the browser, its properties included. A label is text,
   never HTML.
 

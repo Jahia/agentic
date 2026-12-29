@@ -15,6 +15,11 @@ allowed-tools: Read
 | As a named user, in a background job        | `JCRTemplate.getInstance().doExecuteWithUserSession(username, workspace, locale, session -> { … })`                                                                                |
 | With every permission (system session)      | `JCRTemplate.getInstance().doExecuteWithSystemSession(null, workspace, locale, session -> { … })`                                                                                  |
 
+In a class with `@Component`, inject `JCRTemplate`, `JCRSessionFactory` or `JCRPublicationService`
+with `@Reference`, and call the same method on the field. A unit test can then pass a mock. Use
+`getInstance()` in a class that OSGi does not create, such as a static function of a tag library or a
+static GraphQL field.
+
 - **A user session applies the permissions (ACLs) of the user.** A guest reads only what guests
   may read, in `live` only.
 - **A system session ignores every permission.** Use it only after a permission check that you can
@@ -80,10 +85,9 @@ An endpoint open to guests that finds or creates without either one is a bug.
 ```java
 QueryManager qm = session.getWorkspace().getQueryManager();
 Query query = qm.createQuery(
-        "SELECT * FROM [jnt:news] AS n WHERE ISDESCENDANTNODE(n, '/sites/mysite') AND n.[category] = $category "
-        + "ORDER BY n.[date] DESC",
+        "SELECT * FROM [jnt:news] AS n WHERE ISDESCENDANTNODE(n, '/sites/mysite') "
+        + "AND n.[category] = '" + JCRContentUtils.sqlEncode(category) + "' ORDER BY n.[date] DESC",
         Query.JCR_SQL2);
-query.bindValue("category", session.getValueFactory().createValue(category));
 query.setLimit(20);
 for (NodeIterator it = query.execute().getNodes(); it.hasNext(); ) {
     JCRNodeWrapper item = (JCRNodeWrapper) it.nextNode();
@@ -93,8 +97,15 @@ for (NodeIterator it = query.execute().getNodes(); it.hasNext(); ) {
 - Always restrict the path with `ISDESCENDANTNODE` or `ISCHILDNODE`.
 - Query the most precise node type. Never `[nt:base]`. For "any content", use `[jmix:searchable]`.
 - JCR-SQL2 has no `LIMIT` keyword. Use `query.setLimit(n)` and `query.setOffset(n)`.
-- Bind every value from a request with `$name` and `bindValue`. Never concatenate it into the
-  statement.
+- Write each value in single quotes after `JCRContentUtils.sqlEncode(value)`. Never concatenate a
+  raw value from a request into the statement.
+- `bindValue` works only for the value of a property and for the text of `CONTAINS`. It fails for a
+  path and for the value of `jcr:language`.
+- When a mounted external provider can answer the query, a bound value makes the query throw
+  `UnsupportedRepositoryOperationException`. Use `bindValue` only when the path of the query does
+  not contain a mount point and is not under one.
+- `sqlEncode` protects only a value in single quotes. Compare the name of a node type or of a
+  property with a list of allowed names.
 - To get a node by identifier, call `session.getNodeByIdentifier(uuid)`. Do not query for it.
 - The `jahia-jcr-sql2` skill has the full syntax.
 
