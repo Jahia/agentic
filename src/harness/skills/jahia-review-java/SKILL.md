@@ -62,8 +62,9 @@ choice is written down. Look in particular for:
   read in several steps, `@Activate` that throws, `@Deactivate` that does not stop what was
   started, `SpringContextSingleton.getBean` in a method.
 - **JCR** (`jahia-java-jcr`): wrong workspace or missing locale, session kept in a field or used
-  from another thread, find-or-create without protection, query without a path restriction or
-  with concatenated values, cleared locks.
+  from another thread, find-or-create without protection, query without a path restriction,
+  value concatenated without `sqlEncode` inside single quotes, name of a type or a property
+  concatenated without a list of allowed names, cleared locks.
 - **Actions** (`jahia-dev-java`): an `ActionResult` returned where the client expects JSON, an
   exception that escapes `doExecute`, a parameter used without validation.
 - **Render filters** (`jahia-java-render-filter`): no explicit priority, conditions set outside

@@ -15,6 +15,11 @@ allowed-tools: Read
 | As a named user, in a background job        | `JCRTemplate.getInstance().doExecuteWithUserSession(username, workspace, locale, session -> { … })`                                                                                |
 | With every permission (system session)      | `JCRTemplate.getInstance().doExecuteWithSystemSession(null, workspace, locale, session -> { … })`                                                                                  |
 
+In a class with `@Component`, inject `JCRTemplate`, `JCRSessionFactory` or `JCRPublicationService`
+with `@Reference`, and call the same method on the field. A unit test can then pass a mock. Use
+`getInstance()` in a class that OSGi does not create, such as a static function of a tag library or a
+static GraphQL field.
+
 - **A user session applies the permissions (ACLs) of the user.** A guest reads only what guests
   may read, in `live` only.
 - **A system session ignores every permission.** Use it only after a permission check that you can
@@ -93,8 +98,12 @@ for (NodeIterator it = query.execute().getNodes(); it.hasNext(); ) {
 - Always restrict the path with `ISDESCENDANTNODE` or `ISCHILDNODE`.
 - Query the most precise node type. Never `[nt:base]`. For "any content", use `[jmix:searchable]`.
 - JCR-SQL2 has no `LIMIT` keyword. Use `query.setLimit(n)` and `query.setOffset(n)`.
-- Bind every value from a request with `$name` and `bindValue`. Never concatenate it into the
-  statement.
+- Bind the value of a property and the text of `CONTAINS` with `$name` and `bindValue`. Never
+  concatenate a raw value from a request into the statement.
+- A path and the value of `jcr:language` accept a literal only, and `bindValue` fails there. Write
+  the value in single quotes after `JCRContentUtils.sqlEncode(value)`.
+- `sqlEncode` protects only a value in single quotes. Compare the name of a node type or of a
+  property with a list of allowed names.
 - To get a node by identifier, call `session.getNodeByIdentifier(uuid)`. Do not query for it.
 - The `jahia-jcr-sql2` skill has the full syntax.
 

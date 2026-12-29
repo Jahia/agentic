@@ -215,11 +215,17 @@ JCRNodeIteratorWrapper nodes = query.execute().getNodes();
 
 ### Escape user input
 
-In Java back-end code, escape user-provided values with `JCRContentUtils.sqlEncode()` before interpolating them into a SQL2 string.
+In Java back-end code, bind the value of a property and the text of `CONTAINS`. A path and the value of `jcr:language` accept a literal only, so write them in single quotes after `JCRContentUtils.sqlEncode()`.
 
 ```java
-String safeValue = JCRContentUtils.sqlEncode(userInput);
+Query query = qm.createQuery(
+        "SELECT * FROM [jnt:page] AS p WHERE ISDESCENDANTNODE(p, '" + JCRContentUtils.sqlEncode(path) + "')"
+        + " AND p.[j:templateName] = $template",
+        Query.JCR_SQL2);
+query.bindValue("template", session.getValueFactory().createValue(template));
 ```
+
+In a `LIKE`, `%` and `_` stay wildcards with both forms. `sqlEncode()` protects only a value in single quotes, so compare the name of a node type or of a property with a list of allowed names.
 
 ### Validate dynamic sort fields
 

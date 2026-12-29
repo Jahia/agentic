@@ -110,8 +110,9 @@ my-module/
         <configuration>
           <instructions>
             <_dsannotations>*</_dsannotations>
-            <!-- core exports an older org.json than the one we compile against -->
-            <Import-Package>org.json;version="[20180813,30000000)",*</Import-Package>
+            <!-- the property holds the imports of the JSP files; core exports an older org.json than
+                 the one we compile against -->
+            <Import-Package>${jahia.plugin.projectPackageImport},org.json;version="[20180813,30000000)",*</Import-Package>
           </instructions>
         </configuration>
       </plugin>
@@ -139,6 +140,10 @@ Rules that a build does not check:
   `org.json` 20231013 on the classpath, BND imports `org.json;version="[20231013,…)"`, and the
   bundle stays `INSTALLED` with `Unresolved requirement: Import-Package: org.json`. The
   `Import-Package` line above fixes it. Apply the same fix to any package listed in that error.
+- **Keep `${jahia.plugin.projectPackageImport}` in your `Import-Package`.** Your line replaces the
+  one of the parent, and this property holds the packages that the JSP files use. Without it, the
+  bundle is `ACTIVE`, and a JSP that uses a tag library answers `500` with
+  `Unable to load tag handler class`.
 - **Java 17 works on Jahia 8.2.** Records, `var`, switch expressions and `java.net.http.HttpClient`
   are available.
 
@@ -289,7 +294,9 @@ salutation = Welcome
 - Values arrive as strings from a `.cfg` file. Parse them:
   `Long.parseLong(String.valueOf(config.getOrDefault("ttlSeconds", 600)))`.
 - To ship a default file with the module, put it in `src/main/resources/META-INF/configurations/`.
-  Jahia copies it to `karaf/etc` on deployment.
+  When an administrator edits this file, start it with the line `# default configuration`. Without
+  this line, Jahia replaces the edits at each deployment of the module and at each start. Leave the
+  line out of a file that the module owns, such as the CSRF whitelist of section 4.
 - Never put a secret in a file of the repository. Read it from the configuration.
 
 Typed configuration with `@ObjectClassDefinition`, and the pitfalls, are in `jahia-java-osgi`.
