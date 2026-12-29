@@ -215,17 +215,18 @@ JCRNodeIteratorWrapper nodes = query.execute().getNodes();
 
 ### Escape user input
 
-In Java back-end code, bind the value of a property and the text of `CONTAINS`. A path and the value of `jcr:language` accept a literal only, so write them in single quotes after `JCRContentUtils.sqlEncode()`.
+In Java back-end code, write each value in single quotes after `JCRContentUtils.sqlEncode()`.
 
 ```java
 Query query = qm.createQuery(
         "SELECT * FROM [jnt:page] AS p WHERE ISDESCENDANTNODE(p, '" + JCRContentUtils.sqlEncode(path) + "')"
-        + " AND p.[j:templateName] = $template",
+        + " AND p.[j:templateName] = '" + JCRContentUtils.sqlEncode(template) + "'",
         Query.JCR_SQL2);
-query.bindValue("template", session.getValueFactory().createValue(template));
 ```
 
-In a `LIKE`, `%` and `_` stay wildcards with both forms.
+`bindValue` works only for the value of a property and for the text of `CONTAINS`. When a mounted external provider can answer the query, a bound value makes the query throw `UnsupportedRepositoryOperationException`. Use `bindValue` only when the path of the query does not contain a mount point and is not under one.
+
+With both forms, `%` and `_` stay wildcards in a `LIKE`, and `OR`, `"` and a leading `-` stay operators in the text of `CONTAINS`.
 
 ### Validate dynamic names
 

@@ -110,8 +110,8 @@ my-module/
         <configuration>
           <instructions>
             <_dsannotations>*</_dsannotations>
-            <!-- the property holds the imports of the JSP files; core exports an older org.json than
-                 the one we compile against -->
+            <!-- the property holds the imports of the JSP files and the optional imports of an embedded
+                 library; core exports an older org.json than the one we compile against -->
             <Import-Package>${jahia.plugin.projectPackageImport},org.json;version="[20180813,30000000)",*</Import-Package>
           </instructions>
         </configuration>
@@ -141,9 +141,8 @@ Rules that a build does not check:
   bundle stays `INSTALLED` with `Unresolved requirement: Import-Package: org.json`. The
   `Import-Package` line above fixes it. Apply the same fix to any package listed in that error.
 - **Keep `${jahia.plugin.projectPackageImport}` in your `Import-Package`.** Your line replaces the
-  one of the parent, and this property holds the packages that the JSP files use. Without it, the
-  bundle is `ACTIVE`, and a JSP that uses a tag library answers `500` with
-  `Unable to load tag handler class`.
+  one of the parent. Without this property, the bundle is `ACTIVE`, and a JSP that uses a tag
+  library answers `500` with `Unable to load tag handler class`.
 - **Java 17 works on Jahia 8.2.** Records, `var`, switch expressions and `java.net.http.HttpClient`
   are available.
 

@@ -75,7 +75,7 @@ variable once, then use the local variable.
 
 Common Jahia services: `JCRTemplate`, `JCRSessionFactory`, `JCRPublicationService`,
 `JahiaSitesService`, `JahiaUserManagerService`, `JahiaGroupManagerService`,
-`JahiaTemplateManagerService`, `RenderService`, `CacheService`.
+`JahiaTemplateManagerService`, `RenderService`, `CacheProvider`.
 
 ## Configuration
 
@@ -90,7 +90,7 @@ administrator. Choose who owns the values:
   copies the file only when `karaf/etc` has no file of that name. A key that a later version adds
   does not arrive in an existing file, so give each key a default in the code.
 - **The module owns the file**, such as a CSRF whitelist or the scopes of an API: leave this line
-  out. A new version of the module then replaces the old values.
+  out.
 
 ### A `Map`
 

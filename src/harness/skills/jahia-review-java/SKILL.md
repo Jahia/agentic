@@ -50,8 +50,9 @@ choice is written down. Look in particular for:
   (`jahia-java-permissions`);
 - a render filter that writes per-user or per-request data above the HTML cache (priority above 16),
   or writes a value into the HTML without the encoder of its context (`jahia-java-render-filter`);
-- a choicelist initializer that lists nodes with a system session, or puts a raw value of
-  `param` or of the context in a query (`jahia-java-choicelist-initializer`);
+- a choicelist initializer that lists nodes with a system session, or puts in a query a raw value
+  of `param` or of the context, or a name from them without a list of allowed names
+  (`jahia-java-choicelist-initializer`);
 - a validator taken as the only guard of a value that must never be stored or rendered unsafe:
   publication and some writes skip it (`jahia-java-validator`);
 - an outbound HTTP call without timeouts, or to a host from the request.
@@ -62,10 +63,9 @@ choice is written down. Look in particular for:
   read in several steps, `@Activate` that throws, `@Deactivate` that does not stop what was
   started, `SpringContextSingleton.getBean` in a method.
 - **JCR** (`jahia-java-jcr`): wrong workspace or missing locale, session kept in a field or used
-  from another thread, find-or-create without protection, query without a path restriction,
-  value of a property or text of `CONTAINS` concatenated and not bound, path or `jcr:language` value
-  concatenated and not in single quotes after `sqlEncode`, name of a type or a property concatenated
-  without a list of allowed names, cleared locks.
+  from another thread, find-or-create without protection, query without a path restriction, value
+  in a query that is not escaped or bound as that skill states, name of a type or a property in a
+  query without a list of allowed names, cleared locks.
 - **Actions** (`jahia-dev-java`): an `ActionResult` returned where the client expects JSON, an
   exception that escapes `doExecute`, a parameter used without validation.
 - **Render filters** (`jahia-java-render-filter`): no explicit priority, conditions set outside
@@ -90,7 +90,8 @@ choice is written down. Look in particular for:
 - Every dependency that Jahia exports is `provided`. Each embedded library has a comment that says
   why. The parent embeds transitive dependencies too: check the size of the JAR.
 - `Export-Package` lists API packages only.
-- Every `Import-Package` override has a comment that says why.
+- Every `Import-Package` override keeps `${jahia.plugin.projectPackageImport}`, and has a comment
+  that says why it exists (`jahia-dev-java`).
 
 ## Pass 4 — Documentation
 
